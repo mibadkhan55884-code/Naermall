@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Nirmal 💌</title>
+<style>
+  :root{
+    --bg1:#fff0f3; /* cherry blush */
+    --bg2:#ffdde1; /* light cherry */
+    --accent:#d62828; /* deep cherry red */
+    --note1:#ffe5e9;
+    --note2:#ffd6da;
+    --note3:#fff2f3;
+    --note4:#ffc2cc;
+    --font-sans:"Poppins", "Helvetica Neue", Arial, sans-serif;
+  }
+  html,body{height:100%;margin:0;font-family:var(--font-sans);}
+  body{
+    background:linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;box-sizing:border-box;
+  }
+
+  .card{
+    width:340px;max-width:95vw;min-height:480px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.9);
+    box-shadow:0 20px 40px rgba(214,40,40,0.3);
+    padding:20px;position:relative;overflow:hidden;
+  }
+
+  .header{display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+  .logo{
+    width:50px;height:50px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;box-shadow:0 8px 20px rgba(214,40,40,0.4);
+  }
+  h1{font-size:18px;margin:0;color:var(--accent);}
+  p.subtitle{margin:0;font-size:12px;color:#444;}
+
+  .sticky-area{margin-top:16px;height:360px;position:relative;
+    display:flex;align-items:center;justify-content:center;}
+
+  .note{
+    width:220px;height:150px;padding:16px;border-radius:10px;
+    position:absolute;box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    transform-origin:center;
+    display:flex;flex-direction:column;justify-content:center;
+    text-align:center;font-weight:600;
+    transition:transform .6s ease,opacity .6s ease;
+    cursor:default;user-select:none;
+  }
+  .note small{font-weight:400;font-size:12px;opacity:0.85;margin-top:8px;display:block;}
+
+  .n1{background:var(--note1); transform: rotate(-6deg) translate(-10px,-8px);}
+  .n2{background:var(--note2); transform: rotate(5deg) translate(12px,-6px);}
+  .n3{background:var(--note3); transform: rotate(-3deg) translate(-6px,10px);}
+  .n4{background:var(--note4); transform: rotate(6deg) translate(8px,12px);}
+
+  .hidden{opacity:0;transform:scale(.9) translateY(10px);}
+  .visible{opacity:1;transform:scale(1) translateY(0);}
+
+  .pin{
+    position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+    width:22px;height:22px;border-radius:50%;
+    background:#fff;border:2px solid #ccc;
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .controls{display:flex;gap:8px;justify-content:center;margin-top:12px;}
+  .btn{
+    background:var(--accent);color:#fff;border:0;
+    padding:8px 12px;border-radius:999px;font-weight:600;
+    cursor:pointer;box-shadow:0 3px 6px rgba(214,40,40,0.3);
+  }
+  .btn:active{transform:translateY(1px);}
+
+  .footer{
+    position:absolute;bottom:12px;left:12px;right:12px;
+    font-size:12px;display:flex;justify-content:space-between;
+    color:#a00;
+  }
+  .heart{color:#e63946;font-size:16px;}
+</style>
+</head>
+<body>
+  <div class="card" aria-live="polite">
+    <div class="header">
+      <div class="logo">🍒</div>
+      <div>
+        <h1>For Nirmal 💌</h1>
+        <p class="subtitle">Sweet cherry-red compliments from Ibaadiii</p>
+      </div>
+    </div>
+
+    <div class="sticky-area" id="stickyArea"></div>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn">◀ Prev</button>
+      <button class="btn" id="nextBtn">Next ▶</button>
+      <button class="btn" id="randomBtn">✨ Surprise</button>
+    </div>
+
+    <div class="footer">
+      <div>With ❤️ from Ibaadiii</div>
+      <div class="heart">❤</div>
+    </div>
+  </div>
+
+<script>
+const compliments = [
+  "Nirmal, you’re my sweetest thought every day. 🍒",
+  "Your smile is more beautiful than sunrise. ☀️",
+  "I feel lucky just knowing you. ✨",
+  "Your laugh makes my heart dance. 💃",
+  "You’re my comfort and my excitement. 🤍",
+  "Ibaadiii admires you more than words can say. 💌",
+  "Every moment with you feels like magic. 🌸",
+  "Your kindness is my inspiration. 🌹",
+  "You’re precious like the rarest cherry blossom. 🌺",
+  "You make ordinary days extraordinary. 🌟"
+];
+
+let currentIndex=0;
+const area=document.getElementById('stickyArea');
+const order=['n1','n2','n3','n4'];
+const flip=4000; 
+let timer=null;
+
+function createNote(text,cls){
+  const wrap=document.createElement('div');
+  wrap.className='note '+cls+' hidden';
+  const pin=document.createElement('div');
+  pin.className='pin'; pin.innerText='📌';
+  wrap.appendChild(pin);
+  const t=document.createElement('div');
+  t.innerHTML=text; wrap.appendChild(t);
+  const small=document.createElement('small');
+  small.innerText="— From Ibaadiii"; wrap.appendChild(small);
+  wrap.addEventListener('click',showNext);
+  return wrap;
+}
+
+function renderNotes(index){
+  area.innerHTML='';
+  for(let i=0;i<4;i++){
+    const idx=(index+i)%compliments.length;
+    const note=createNote(compliments[idx],order[i]);
+    if(i===0) note.classList.add('visible');
+    area.appendChild(note);
+  }
+}
+
+function animateTo(index){
+  const notes=[...area.querySelectorAll('.note')];
+  notes.forEach(n=>n.classList.remove('visible'));
+  setTimeout(()=>renderNotes(index),300);
+}
+
+function showNext(){currentIndex=(currentIndex+1)%compliments.length;animateTo(currentIndex);reset();}
+function showPrev(){currentIndex=(currentIndex-1+compliments.length)%compliments.length;animateTo(currentIndex);reset();}
+function showRandom(){currentIndex=Math.floor(Math.random()*compliments.length);animateTo(currentIndex);reset();}
+
+function reset(){clearInterval(timer);timer=setInterval(showNext,flip);}
+document.getElementById('nextBtn').addEventListener('click',showNext);
+document.getElementById('prevBtn').addEventListener('click',showPrev);
+document.getElementById('randomBtn').addEventListener('click',showRandom);
+
+renderNotes(currentIndex);reset();
+</script>
+</body>
+</html>
